@@ -6,6 +6,9 @@ data/customer360.db
 dashboard/data.json
 dashboard/scatter_panels.json
 /2026-08-18-customer360-dashboard.html
+# Personal interview prep — not project deliverable, kept out of the public repo
+/2026-08-18-interview-cheat-sheet.md
+
 __pycache__/
 *.pyc
 .DS_Store
