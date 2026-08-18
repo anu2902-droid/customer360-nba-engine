@@ -26,6 +26,6 @@ The core finding: a common assumption ("high-return customers are low-value") do
 
 Built a transparent, rule-based Next-Best-Action engine (not a black-box model) that assigns every customer a specific recommended action with the evidence behind it and a stated counterfactual. Then tested — empirically, not by default — whether a machine learning layer improves on the rule engine's own signal; it does (AUC 0.76 vs. 0.64), but the honest result also surfaced that the rule engine's fairness-motivated personalized threshold is actually a *weaker* raw predictor than simple recency — a real tension the project states plainly rather than smoothing over.
 
-Stack: SQLite, SQL (CTEs, window functions), Python (pandas, scipy, scikit-learn), Tableau.
+Stack: SQLite, SQL (CTEs, window functions), Python (pandas, scipy, scikit-learn), a self-contained interactive HTML/JS dashboard (Chart.js).
 
 This project sits alongside an earlier RFM/churn analysis (Olist dataset) on my portfolio as a deliberate progression — descriptive segmentation → tested, prescriptive decisioning.

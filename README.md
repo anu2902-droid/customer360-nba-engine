@@ -29,11 +29,11 @@ Full writeup, including a concrete example of three customers RFM scores identic
 
 ## Architecture
 
-See [`docs/2026-08-18-architecture.md`](docs/2026-08-18-architecture.md) for the full diagram. Short version: raw `.xlsx` → profiled and flagged → SQLite staging table (full audit trail) → curated star schema → SQL analysis layer → lifecycle segmentation + centerpiece finding → NBA engine → ML prioritization layer → a consolidated CSV for Tableau.
+See [`docs/2026-08-18-architecture.md`](docs/2026-08-18-architecture.md) for the full diagram. Short version: raw `.xlsx` → profiled and flagged → SQLite staging table (full audit trail) → curated star schema → SQL analysis layer → lifecycle segmentation + centerpiece finding → NBA engine → ML prioritization layer → a self-contained HTML dashboard.
 
 ## Tech stack
 
-SQLite, SQL (CTEs, window functions), Python (pandas, scipy, scikit-learn), Tableau. Power BI was not used — Tableau was chosen because Power BI Desktop requires Windows and this project was built on a Mac.
+SQLite, SQL (CTEs, window functions), Python (pandas, scipy, scikit-learn), and a self-contained interactive HTML/JS dashboard (Chart.js) — no BI tool license or server required to open it.
 
 ## Data & AI honesty — what's real vs. synthetic in this project
 
@@ -69,17 +69,18 @@ python3 notebooks/phase4a_product_category.py
 python3 notebooks/phase4b_return_value_analysis.py
 python3 notebooks/phase5_nba_engine.py
 python3 notebooks/phase6_ml_go_nogo_test.py
-python3 notebooks/phase7_tableau_extract.py         # builds results/tableau_customer_master.csv
 
-# 3. Open Tableau, connect to results/tableau_customer_master.csv (+ the other results/*.csv files),
-#    and build per docs/2026-08-18-tableau-build-spec.md
+# 3. Build the dashboard (embeds results/*.csv as JSON into a single HTML file)
+python3 dashboard/prep_scatter.py
+python3 dashboard/prep_data.py
+# then open dashboard/dashboard.html directly in a browser — no server needed
 ```
 
 `data/customer360.db` and `data/combined_raw.parquet` are gitignored (see [`docs/phase1_output.txt`](docs/phase1_output.txt) for why — the full database is 301MB, too large to commit; every meaningful output is exported to `results/*.csv` instead, which are small and directly usable).
 
 ## Example questions this project can answer
 
-- Which customers are at-risk of churning, and how much revenue is exposed? → `results/lifecycle_segments.csv` + `results/tableau_customer_master.csv`
+- Which customers are at-risk of churning, and how much revenue is exposed? → `results/lifecycle_segments.csv` + `results/nba_recommendations.csv`, or the "Lifecycle segments" and "Customer explorer" sections of `dashboard/dashboard.html`
 - Does a customer's return behavior actually predict their value? → `docs/2026-08-18-phase4-centerpiece-finding.md`
 - What should we do about a specific customer, and why? → `results/nba_recommendations.csv` (`evidence` + `counterfactual` columns)
 - Is a machine learning model worth building here? → `docs/2026-08-18-phase6-ml-go-nogo.md`
@@ -98,8 +99,8 @@ python3 notebooks/phase7_tableau_extract.py         # builds results/tableau_cus
 | [`docs/2026-08-18-architecture.md`](docs/2026-08-18-architecture.md) | Pipeline architecture diagram |
 | [`docs/2026-08-18-metric-dictionary.md`](docs/2026-08-18-metric-dictionary.md) | Every metric, formula, real-vs-synthetic flag |
 | [`docs/2026-08-18-limitations.md`](docs/2026-08-18-limitations.md) | Consolidated limitations |
-| [`docs/2026-08-18-tableau-build-spec.md`](docs/2026-08-18-tableau-build-spec.md) | Dashboard page-by-page spec |
 | [`docs/2026-08-18-resume-and-linkedin.md`](docs/2026-08-18-resume-and-linkedin.md) | Resume bullets, LinkedIn description |
+| [`dashboard/dashboard.html`](dashboard/dashboard.html) | The interactive dashboard — self-contained HTML/Chart.js, open directly in a browser |
 
 ## Future improvements
 
