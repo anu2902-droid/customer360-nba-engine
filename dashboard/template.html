@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer 360 &amp; Next-Best-Action — Retention Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+:root{
+  color-scheme: light;
+  --surface-1:#fcfcfb; --surface-2:#ffffff; --page:#f9f9f7;
+  --ink-1:#0b0b0b; --ink-2:#52514e; --ink-muted:#898781;
+  --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,0.10);
+  --good:#0ca30c; --good-text:#006300;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#4a3aa7; --s8:#e34948;
+  --seq-250:#86b6ef; --seq-350:#5598e7; --seq-500:#256abf; --seq-650:#104281;
+  --radius:10px; --gap:20px;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --surface-1:#1a1a19; --surface-2:#212120; --page:#0d0d0d;
+  --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-muted:#898781;
+  --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+  --good:#0ca30c; --good-text:#0ca30c;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+  --seq-250:#5598e7; --seq-350:#3987e5; --seq-500:#1c5cab; --seq-650:#0d366b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]):not([data-theme="dark"]){
+    color-scheme: dark;
+    --surface-1:#1a1a19; --surface-2:#212120; --page:#0d0d0d;
+    --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-muted:#898781;
+    --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+    --good:#0ca30c; --good-text:#0ca30c;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+    --seq-250:#5598e7; --seq-350:#3987e5; --seq-500:#1c5cab; --seq-650:#0d366b;
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{-webkit-font-smoothing:antialiased;}
+body{
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background:var(--page); color:var(--ink-1); line-height:1.5;
+  transition:background .15s ease, color .15s ease;
+}
+a{color:inherit;}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px 80px;}
+
+/* ---------- Header ---------- */
+header.top{
+  padding:36px 0 22px; display:flex; justify-content:space-between; align-items:flex-start; gap:24px; flex-wrap:wrap;
+}
+header.top h1{font-size:22px; font-weight:650; letter-spacing:-0.01em;}
+header.top p.sub{color:var(--ink-2); font-size:14px; margin-top:6px; max-width:640px;}
+.theme-toggle{
+  border:1px solid var(--border); background:var(--surface-2); color:var(--ink-2);
+  border-radius:999px; padding:7px 14px; font-size:12.5px; cursor:pointer; white-space:nowrap;
+}
+.theme-toggle:hover{color:var(--ink-1);}
+
+nav.subnav{
+  position:sticky; top:0; z-index:20; background:var(--page); border-bottom:1px solid var(--border);
+  display:flex; gap:2px; overflow-x:auto; padding:0 0 0 0; margin-bottom:28px;
+}
+nav.subnav a{
+  font-size:12.5px; color:var(--ink-muted); text-decoration:none; padding:12px 14px; white-space:nowrap; border-bottom:2px solid transparent;
+}
+nav.subnav a:hover{color:var(--ink-1);}
+
+/* ---------- KPI row ---------- */
+.kpi-row{display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:36px;}
+@media (max-width:1000px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+.kpi-card{
+  background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius); padding:18px 18px 16px;
+}
+.kpi-label{font-size:11.5px; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px;}
+.kpi-value{font-size:26px; font-weight:650; letter-spacing:-0.01em;}
+.kpi-note{font-size:12px; color:var(--ink-2); margin-top:6px;}
+
+/* ---------- Sections ---------- */
+section{margin-bottom:52px; scroll-margin-top:56px;}
+.section-head{margin-bottom:16px; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap;}
+.section-head h2{font-size:16px; font-weight:650; letter-spacing:-0.005em;}
+.section-head p{font-size:13px; color:var(--ink-2); margin-top:4px; max-width:680px;}
+.finding-tag{
+  font-size:11px; font-weight:600; color:var(--good-text); background:color-mix(in srgb, var(--good) 12%, transparent);
+  border-radius:999px; padding:3px 10px; letter-spacing:0.02em; white-space:nowrap;
+}
+
+.panel{
+  background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius); padding:22px 22px 18px;
+}
+.two-col{display:grid; grid-template-columns:1.3fr 1fr; gap:16px;}
+@media (max-width:900px){.two-col{grid-template-columns:1fr;}}
+.chart-title{font-size:13px; font-weight:600; color:var(--ink-1); margin-bottom:2px;}
+.chart-caption{font-size:12px; color:var(--ink-muted); margin-bottom:14px;}
+canvas{max-width:100%;}
+
+.multiples-row{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:14px;}
+@media (max-width:760px){.multiples-row{grid-template-columns:repeat(2,1fr);}}
+.mini-panel{border:1px solid var(--border); border-radius:8px; padding:10px 10px 8px; background:var(--surface-1);}
+.mini-panel .mp-title{font-size:10.5px; color:var(--ink-1); font-weight:600; letter-spacing:.01em; margin-bottom:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.mini-panel .mp-n{font-size:10px; color:var(--ink-muted); margin-bottom:6px;}
+.mini-panel .mp-canvas-wrap{height:96px; position:relative;}
+
+.legend-row{display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; font-size:12px; color:var(--ink-2);}
+.legend-item{display:flex; align-items:center; gap:6px;}
+.swatch{width:9px; height:9px; border-radius:2px; flex-shrink:0;}
+
+.stat-line{display:flex; align-items:baseline; gap:8px; margin-bottom:10px;}
+.stat-line .big{font-size:22px; font-weight:650;}
+.stat-line .arrow{color:var(--ink-muted); font-size:14px;}
+.callout{
+  border-left:2px solid var(--s1); padding:10px 14px; font-size:13px; color:var(--ink-2); background:color-mix(in srgb, var(--s1) 6%, transparent);
+  border-radius:0 6px 6px 0; margin-top:14px;
+}
+.callout b{color:var(--ink-1);}
+
+/* ---------- toggle-table ---------- */
+.toggle-table-btn{
+  font-size:12px; color:var(--s1); background:none; border:none; cursor:pointer; padding:0; margin-top:12px; text-decoration:underline; text-underline-offset:2px;
+}
+.mini-table{width:100%; border-collapse:collapse; margin-top:12px; font-size:12.5px; display:none;}
+.mini-table.show{display:table;}
+.mini-table th{
+  text-align:left; font-weight:600; color:var(--ink-muted); font-size:11px; text-transform:uppercase; letter-spacing:.03em;
+  padding:8px 10px; border-bottom:1px solid var(--grid);
+}
+.mini-table td{padding:8px 10px; border-bottom:1px solid var(--grid); color:var(--ink-2); font-variant-numeric:tabular-nums;}
+.mini-table td.ink{color:var(--ink-1);}
+.check-yes{color:var(--good-text); font-weight:600;}
+.check-no{color:var(--ink-muted);}
+
+/* ---------- Explorer / filters ---------- */
+.filters{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;}
+.filters select, .filters input{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--ink-1); border-radius:7px;
+  padding:8px 10px; font-size:12.5px; font-family:inherit;
+}
+.filters input[type="search"]{min-width:160px;}
+.filters .count{font-size:12px; color:var(--ink-muted); align-self:center; margin-left:auto;}
+
+table.data-table{width:100%; border-collapse:collapse; font-size:12.5px;}
+table.data-table thead th{
+  text-align:left; font-weight:600; color:var(--ink-muted); font-size:10.5px; text-transform:uppercase; letter-spacing:.03em;
+  padding:9px 10px; border-bottom:1px solid var(--grid); cursor:pointer; white-space:nowrap; user-select:none;
+}
+table.data-table thead th:hover{color:var(--ink-1);}
+table.data-table thead th .arrow{opacity:.5; margin-left:3px;}
+table.data-table tbody tr{cursor:pointer;}
+table.data-table tbody tr:hover{background:color-mix(in srgb, var(--s1) 5%, transparent);}
+table.data-table td{padding:9px 10px; border-bottom:1px solid var(--grid); color:var(--ink-2); font-variant-numeric:tabular-nums;}
+table.data-table td.ink{color:var(--ink-1);}
+tr.detail-row td{background:color-mix(in srgb, var(--s1) 4%, transparent); cursor:default; font-variant-numeric:normal;}
+tr.detail-row .detail-inner{padding:4px 6px 10px;}
+tr.detail-row .detail-inner p{font-size:12.5px; color:var(--ink-2); margin-bottom:5px;}
+tr.detail-row .detail-inner b{color:var(--ink-1);}
+
+.badge{display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--ink-1);}
+.badge .dot{width:8px; height:8px; border-radius:50%; flex-shrink:0;}
+
+.pagination{display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:12px; color:var(--ink-muted);}
+.pagination .btns{display:flex; gap:6px;}
+.pagination button{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--ink-1); border-radius:6px; padding:5px 10px; font-size:12px; cursor:pointer;
+}
+.pagination button:disabled{opacity:.35; cursor:default;}
+
+footer.dash-footer{
+  margin-top:60px; padding-top:22px; border-top:1px solid var(--border); font-size:12px; color:var(--ink-muted); line-height:1.7;
+}
+footer.dash-footer b{color:var(--ink-2);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>Customer 360 &amp; Next-Best-Action Engine</h1>
+    <p class="sub">UCI Online Retail II — 1.07M transactions, Dec 2009–Dec 2011. Tested, prescriptive customer analytics: every figure below traces to <code>results/*.csv</code>, no number here is invented.</p>
+  </div>
+  <button class="theme-toggle" id="themeToggle" type="button">Dark mode</button>
+</header>
+
+<nav class="subnav">
+  <a href="#kpis">Overview</a>
+  <a href="#trend">Revenue Trend</a>
+  <a href="#finding">Centerpiece Finding</a>
+  <a href="#segments">Lifecycle Segments</a>
+  <a href="#nba">Next-Best-Action</a>
+  <a href="#ml">ML Go/No-Go</a>
+  <a href="#explorer">Customer Explorer</a>
+</nav>
+
+<section id="kpis">
+  <div class="kpi-row" id="kpiRow"></div>
+</section>
+
+<section id="trend">
+  <div class="section-head">
+    <div>
+      <h2>Monthly net revenue</h2>
+      <p>Actual monthly net revenue against a trailing 3-month average. December 2011 is a 9-day partial month, shown but flagged — its apparent drop is a data-boundary artifact, not a real trend.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div style="height:280px;"><canvas id="trendChart"></canvas></div>
+    <div class="legend-row" id="trendLegend"></div>
+    <button class="toggle-table-btn" id="trendTableToggle" type="button">View as table</button>
+    <table class="mini-table" id="trendTable">
+      <thead><tr><th>Month</th><th>Net revenue</th><th>Orders</th><th>3-mo avg</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="finding">
+  <div class="section-head">
+    <div>
+      <h2>The centerpiece finding</h2>
+      <p>Pooled across all customers, higher-return customers have <b>higher</b> net revenue (Spearman ρ = 0.393) — the opposite of the usual assumption. Testing category as the explanation rejected it; order frequency is the real confound.</p>
+    </div>
+    <span class="finding-tag">Tested &amp; confirmed</span>
+  </div>
+  <div class="panel">
+    <div class="chart-title">Median net revenue by return-rate quartile — indexed to each panel's own Q1 (lowest returns) = 100</div>
+    <div class="chart-caption">All five panels share the same 0–400 scale, so the height of the swing is directly comparable. Pooled swings wide; matched by order frequency, the line goes nearly flat — that flattening is the finding, not just the ρ number.</div>
+    <div class="multiples-row" id="freqPanels"></div>
+    <div class="legend-row" id="freqLegend"></div>
+    <div class="two-col" style="margin-top:26px;">
+      <div>
+        <div class="chart-title">What this means</div>
+        <div class="stat-line"><span class="big">0.393</span><span class="arrow">pooled ρ, all customers</span></div>
+        <div class="stat-line"><span class="big">0.05–0.15</span><span class="arrow">ρ within frequency band</span></div>
+      </div>
+      <div>
+        <div class="callout">
+          <b>Rejected hypothesis:</b> product category. The pooled relationship survives inside every one of 8 categories tested (ρ 0.20–0.45) — category doesn't explain it.
+        </div>
+        <div class="callout" style="border-color:var(--s3); background:color-mix(in srgb, var(--s3) 6%, transparent); margin-top:10px;">
+          <b>Confirmed driver:</b> order frequency. Customers who transact more accumulate more of both revenue and returns — independent of whether returning is a good or bad signal.
+        </div>
+      </div>
+    </div>
+    <button class="toggle-table-btn" id="catTableToggle" type="button">View category-level test (8 categories, all rejected)</button>
+    <table class="mini-table" id="catTable">
+      <thead><tr><th>Category</th><th>n</th><th>ρ</th><th>Median rev, Q1 returns</th><th>Median rev, Q4 returns</th><th>Q4 &gt; Q1?</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="segments">
+  <div class="section-head">
+    <div>
+      <h2>Lifecycle segments</h2>
+      <p>Personalized thresholds — a customer's recency relative to <i>their own</i> typical reorder gap, not a flat population cutoff. Full reasoning in the phase 3 doc.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div style="height:300px;"><canvas id="segChart"></canvas></div>
+  </div>
+</section>
+
+<section id="nba">
+  <div class="section-head">
+    <div>
+      <h2>Next-Best-Action distribution</h2>
+      <p>A 10-rule priority tree — first match wins. Every recommendation carries an evidence field and a counterfactual (what would have fired instead). Explore individual customers below.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div style="height:320px;"><canvas id="nbaChart"></canvas></div>
+  </div>
+</section>
+
+<section id="ml">
+  <div class="section-head">
+    <div>
+      <h2>ML go/no-go test</h2>
+      <p>Built as an empirical test of the rule engine, not by default. Logistic regression improves on the rule engine's signal — but the honest result also shows the rule engine's fairness-motivated ratio metric is a <i>weaker</i> raw predictor than simple recency.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="two-col">
+      <div>
+        <div class="chart-title">Predicting 90-day repeat purchase (AUC)</div>
+        <div class="chart-caption">Held-out test set, 3,614 customers scorable as of the cutoff date.</div>
+        <div style="height:220px;"><canvas id="mlChart"></canvas></div>
+      </div>
+      <div>
+        <div class="chart-title">The honest tension</div>
+        <div class="callout">
+          Raw <b>recency_days</b> alone predicts better (AUC 0.724) than the ratio-to-personal-cadence metric (AUC 0.644) the lifecycle segmentation is built on. The ratio is still the right choice for the <b>segmentation label</b> — it avoids misclassifying customers with naturally slow cadences — but it is not the best pure predictor, and this project treats those as two different questions rather than assuming one method wins at both.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="explorer">
+  <div class="section-head">
+    <div>
+      <h2>Customer explorer</h2>
+      <p>5,876 identified customers, each with a recommended action, its evidence, and its counterfactual. Click a row to expand. Guest checkout (243K rows, one synthetic entity) is excluded from this table — see the technical README.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="filters">
+      <select id="fSegment"><option value="">All segments</option></select>
+      <select id="fRule"><option value="">All NBA rules</option></select>
+      <select id="fValue"><option value="">All value tiers</option></select>
+      <select id="fCountry"><option value="">All countries</option></select>
+      <input type="search" id="fSearch" placeholder="Search customer ID…">
+      <span class="count" id="resultCount"></span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="data-table" id="custTable">
+        <thead>
+          <tr>
+            <th data-key="customer_id">Customer <span class="arrow"></span></th>
+            <th data-key="country">Country <span class="arrow"></span></th>
+            <th data-key="lifecycle_segment">Segment <span class="arrow"></span></th>
+            <th data-key="value_tier">Value tier <span class="arrow"></span></th>
+            <th data-key="net_revenue">Net revenue <span class="arrow"></span></th>
+            <th data-key="peer_return_percentile">Return %ile (peer) <span class="arrow"></span></th>
+            <th data-key="rule_name">NBA rule <span class="arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="custBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <span id="pageInfo"></span>
+      <div class="btns">
+        <button id="prevPage" type="button">Prev</button>
+        <button id="nextPage" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="dash-footer">
+  <p><b>Data &amp; AI honesty.</b> Returns and discounts are real (source cancellation invoices, discount scoped to that workflow). Product category is fully synthetic (keyword rules, 69.29% revenue coverage, disclosed). No business-impact figure in this dashboard was invented — every number traces to <code>results/*.csv</code>, computed by the scripts in <code>notebooks/</code>.</p>
+  <p style="margin-top:8px;"><b>Limitations.</b> Dataset ends 2011-12-09 (Dec 2011 is a partial month). Guest checkout (22.77% of transactions, 13.68% of revenue) is one synthetic aggregate entity, not individually scored. 23 customers show returns with no visible purchase in the dataset window. Full list in the technical README.</p>
+</footer>
+
+</div>
+
+<script>
+const DATA = /*__DATA__*/;
+</script>
+<script>
+/* ---------------- formatting ---------------- */
+function fmtCurrency(v, compact){
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  const sign = v < 0 ? '-' : '';
+  const a = Math.abs(v);
+  if (compact){
+    if (a >= 1e6) return sign + '$' + (a/1e6).toFixed(1) + 'M';
+    if (a >= 1e3) return sign + '$' + (a/1e3).toFixed(1) + 'K';
+    return sign + '$' + a.toFixed(0);
+  }
+  return sign + '$' + a.toLocaleString(undefined,{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fmtNum(v){ if (v===null||v===undefined) return '—'; return v.toLocaleString(); }
+function fmtPct(v, d){ if (v===null||v===undefined||isNaN(v)) return '—'; return v.toFixed(d===undefined?1:d) + '%'; }
+
+/* ---------------- theme ---------------- */
+const root = document.documentElement;
+const themeBtn = document.getElementById('themeToggle');
+function currentTheme(){
+  const attr = root.getAttribute('data-theme');
+  if (attr) return attr;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+function setThemeLabel(){ themeBtn.textContent = currentTheme() === 'dark' ? 'Light mode' : 'Dark mode'; }
+themeBtn.addEventListener('click', () => {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  setThemeLabel();
+  refreshChartTheme();
+});
+setThemeLabel();
+
+function cssVar(name){ return getComputedStyle(root).getPropertyValue(name).trim(); }
+
+/* ---------------- chart defaults ---------------- */
+Chart.defaults.font.family = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+Chart.defaults.font.size = 12;
+
+function baseGridColor(){ return cssVar('--grid'); }
+function baseTickColor(){ return cssVar('--ink-muted'); }
+
+let charts = {};
+
+/* ---------------- KPI row ---------------- */
+function renderKPIs(){
+  const k = DATA.kpis;
+  const items = [
+    {label:'Net revenue analyzed', value: fmtCurrency(k.total_net_revenue, true), note: fmtNum(k.n_customers) + ' identified customers'},
+    {label:'At-risk revenue exposure', value: fmtCurrency(k.at_risk_revenue, true), note: fmtNum(k.n_at_risk) + ' At-Risk customers (personalized threshold)'},
+    {label:'Anomalous-return customers', value: fmtNum(k.n_anomalous_returns), note: 'Peer-adjusted — invisible to RFM'},
+    {label:'ML lift vs. rule engine', value: k.auc_model.toFixed(3) + ' AUC', note: 'vs. ' + k.auc_rule.toFixed(3) + ' rule-signal baseline'},
+    {label:'NBA coverage', value: '100%', note: 'Every customer gets an action, evidence & counterfactual'},
+  ];
+  const row = document.getElementById('kpiRow');
+  row.innerHTML = items.map(it => `
+    <div class="kpi-card">
+      <div class="kpi-label">${it.label}</div>
+      <div class="kpi-value">${it.value}</div>
+      <div class="kpi-note">${it.note}</div>
+    </div>`).join('');
+}
+
+/* ---------------- trend chart ---------------- */
+function renderTrend(){
+  const rows = DATA.monthly;
+  const labels = rows.map(r => r.month);
+  const revenue = rows.map(r => r.revenue);
+  const rolling = rows.map(r => r.rolling);
+  const s1 = cssVar('--s1'), s2 = cssVar('--s2');
+
+  if (charts.trend) charts.trend.destroy();
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  charts.trend = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Net revenue',
+          data: revenue,
+          borderColor: s1,
+          backgroundColor: s1 + '1A',
+          borderWidth: 2,
+          pointRadius: (ctx) => ctx.dataIndex === rows.length - 1 ? 4 : 0,
+          pointHoverRadius: 6,
+          pointBackgroundColor: s1,
+          pointBorderColor: cssVar('--surface-2'),
+          pointBorderWidth: 2,
+          fill: true,
+          tension: 0.25,
+          segment: {
+            borderDash: (ctx) => rows[ctx.p1DataIndex] && rows[ctx.p1DataIndex].partial ? [4,4] : undefined
+          }
+        },
+        {
+          label: '3-month rolling avg',
+          data: rolling,
+          borderColor: s2,
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 5,
+          pointBackgroundColor: s2,
+          fill: false,
+          tension: 0.25,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: (items) => {
+              const idx = items[0].dataIndex;
+              return rows[idx].month + (rows[idx].partial ? ' (partial month)' : '');
+            },
+            label: (item) => `${item.dataset.label}: ${fmtCurrency(item.parsed.y)}`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display:false }, ticks: { color: baseTickColor(), maxRotation:0, autoSkip:true, maxTicksLimit:9 } },
+        y: { beginAtZero:true, grid: { color: baseGridColor() }, border:{display:false}, ticks: { color: baseTickColor(), callback:(v)=>fmtCurrency(v,true) } }
+      }
+    }
+  });
+
+  document.getElementById('trendLegend').innerHTML = `
+    <div class="legend-item"><span class="swatch" style="background:${s1}"></span>Net revenue (dashed = partial month)</div>
+    <div class="legend-item"><span class="swatch" style="background:${s2}"></span>3-month rolling average</div>`;
+
+  const tbody = document.querySelector('#trendTable tbody');
+  tbody.innerHTML = rows.map(r => `<tr><td class="ink">${r.month}${r.partial ? ' *' : ''}</td><td>${fmtCurrency(r.revenue)}</td><td>${fmtNum(r.orders)}</td><td>${r.rolling!=null?fmtCurrency(r.rolling):'—'}</td></tr>`).join('');
+}
+document.getElementById('trendTableToggle').addEventListener('click', function(){
+  document.getElementById('trendTable').classList.toggle('show');
+  this.textContent = document.getElementById('trendTable').classList.contains('show') ? 'Hide table' : 'View as table';
+});
+
+/* ---------------- frequency (centerpiece) small multiples ---------------- */
+function renderFreq(){
+  const panels = DATA.centerpiece_panels;
+  const container = document.getElementById('freqPanels');
+  if (charts.freqMinis) charts.freqMinis.forEach(c => c.destroy());
+  charts.freqMinis = [];
+  container.innerHTML = '';
+
+  const rampSteps = [cssVar('--seq-250'), cssVar('--seq-350'), cssVar('--seq-500'), cssVar('--seq-650')];
+  const colorFor = (i) => i === 0 ? cssVar('--s2') : rampSteps[i - 1];
+
+  panels.forEach((p, i) => {
+    const shortName = p.group.replace(' (fewest orders)', '').replace(' (most orders)', '').replace(' (all customers)', '');
+    const wrap = document.createElement('div');
+    wrap.className = 'mini-panel';
+    wrap.innerHTML = `<div class="mp-title">${shortName}</div><div class="mp-n">n=${p.n.toLocaleString()}</div><div class="mp-canvas-wrap"><canvas></canvas></div>`;
+    container.appendChild(wrap);
+
+    const color = colorFor(i);
+    const ctx = wrap.querySelector('canvas').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: p.bins.map(b => b.q),
+        datasets: [{
+          data: p.bins.map(b => b.index),
+          borderColor: color,
+          backgroundColor: color,
+          borderWidth: 2,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: color,
+          pointBorderColor: cssVar('--surface-1'),
+          pointBorderWidth: 1,
+          tension: 0.15,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: (items) => p.bins[items[0].dataIndex].q + ' return-rate quartile',
+              label: (item) => [`Index: ${item.parsed.y}`, `Median revenue: ${fmtCurrency(p.bins[item.dataIndex].median_revenue)}`]
+            }
+          }
+        },
+        scales: {
+          x: { grid: { display:false }, ticks: { color: baseTickColor(), font:{size:9} } },
+          y: { min:0, max:400, grid: { color: baseGridColor() }, border:{display:false}, ticks: { color: baseTickColor(), font:{size:9}, stepSize:200 } }
+        }
+      }
+    });
+    charts.freqMinis.push(chart);
+  });
+
+  document.getElementById('freqLegend').innerHTML = `
+    <div class="legend-item"><span class="swatch" style="background:${cssVar('--s2')}"></span>Pooled — no control (the naive view)</div>
+    <div class="legend-item"><span class="swatch" style="background:${cssVar('--seq-650')}"></span>Within a frequency band, F1→F4 (light→dark = fewer→more orders)</div>`;
+
+  const catBody = document.querySelector('#catTable tbody');
+  catBody.innerHTML = DATA.category_strata.map(r => `
+    <tr>
+      <td class="ink">${r.category}</td>
+      <td>${fmtNum(r.n)}</td>
+      <td>${r.rho.toFixed(3)}</td>
+      <td>${fmtCurrency(r.q1)}</td>
+      <td>${fmtCurrency(r.q4)}</td>
+      <td>${r.q4_higher ? '<span class="check-yes">yes</span>' : '<span class="check-no">no</span>'}</td>
+    </tr>`).join('');
+}
+document.getElementById('catTableToggle').addEventListener('click', function(){
+  document.getElementById('catTable').classList.toggle('show');
+  this.textContent = document.getElementById('catTable').classList.contains('show') ? 'Hide category-level test' : 'View category-level test (8 categories, all rejected)';
+});
+
+/* ---------------- lifecycle segments chart ---------------- */
+const SEGMENT_COLOR_VARS = ['--s1','--s4','--s2','--s8','--s5','--ink-muted'];
+function segmentColor(i){ return cssVar(SEGMENT_COLOR_VARS[i % SEGMENT_COLOR_VARS.length]); }
+
+function renderSegments(){
+  const rows = DATA.segments;
+  const colors = rows.map((_, i) => segmentColor(i));
+  if (charts.seg) charts.seg.destroy();
+  const ctx = document.getElementById('segChart').getContext('2d');
+  charts.seg = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: rows.map(r => r.segment),
+      datasets: [{
+        label: 'Net revenue',
+        data: rows.map(r => r.revenue),
+        backgroundColor: colors,
+        borderRadius: 4,
+        borderSkipped: false,
+        maxBarThickness: 24,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive:true, maintainAspectRatio:false,
+      plugins: {
+        legend:{display:false},
+        tooltip: {
+          callbacks: {
+            label: (item) => [`Net revenue: ${fmtCurrency(item.parsed.x)}`, `Customers: ${fmtNum(rows[item.dataIndex].n)}`]
+          }
+        }
+      },
+      scales: {
+        x: { min:0, grid:{color:baseGridColor()}, border:{display:false}, ticks:{color:baseTickColor(), callback:(v)=>fmtCurrency(v,true)} },
+        y: { grid:{display:false}, ticks:{color:baseTickColor()} }
+      }
+    }
+  });
+}
+
+/* ---------------- NBA chart ---------------- */
+function renderNBA(){
+  const rows = DATA.nba;
+  const s1 = cssVar('--s1');
+  if (charts.nba) charts.nba.destroy();
+  const ctx = document.getElementById('nbaChart').getContext('2d');
+  charts.nba = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: rows.map(r => r.rule),
+      datasets: [{
+        label: 'Customers',
+        data: rows.map(r => r.n),
+        backgroundColor: s1 + 'CC',
+        borderRadius: 4,
+        borderSkipped: false,
+        maxBarThickness: 20,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive:true, maintainAspectRatio:false,
+      plugins: {
+        legend:{display:false},
+        tooltip: {
+          callbacks: {
+            title: (items) => rows[items[0].dataIndex].action,
+            label: (item) => [`${fmtNum(item.parsed.x)} customers`, `Net revenue: ${fmtCurrency(rows[item.dataIndex].revenue, true)}`]
+          }
+        }
+      },
+      scales: {
+        x: { beginAtZero:true, grid:{color:baseGridColor()}, border:{display:false}, ticks:{color:baseTickColor()} },
+        y: { grid:{display:false}, ticks:{color:baseTickColor(), font:{size:11}} }
+      }
+    }
+  });
+}
+
+/* ---------------- ML chart ---------------- */
+function renderML(){
+  const rows = DATA.ml;
+  const s1 = cssVar('--s1');
+  const short = rows.map(r => r.method.split('(')[0].trim());
+  if (charts.ml) charts.ml.destroy();
+  const ctx = document.getElementById('mlChart').getContext('2d');
+  charts.ml = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: short,
+      datasets: [{
+        label: 'AUC',
+        data: rows.map(r => r.auc),
+        backgroundColor: s1 + 'CC',
+        borderRadius: 4,
+        borderSkipped: false,
+        maxBarThickness: 40,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive:true, maintainAspectRatio:false,
+      plugins: {
+        legend:{display:false},
+        tooltip: { callbacks: { title:(items)=>rows[items[0].dataIndex].method, label:(item)=>`AUC ${item.parsed.x.toFixed(3)}` } }
+      },
+      scales: {
+        x: { min:0.5, max:0.85, grid:{color:baseGridColor()}, border:{display:false}, ticks:{color:baseTickColor()} },
+        y: { grid:{display:false}, ticks:{color:baseTickColor()} }
+      }
+    }
+  });
+}
+
+function refreshChartTheme(){
+  renderTrend(); renderFreq(); renderSegments(); renderNBA(); renderML();
+}
+
+/* ---------------- Customer explorer ---------------- */
+const PAGE_SIZE = 25;
+let state = { sortKey:'net_revenue', sortDir:'desc', page:1, expanded:null };
+
+function populateFilters(){
+  const segSel = document.getElementById('fSegment');
+  DATA.segment_order.forEach(s => { const o=document.createElement('option'); o.value=s; o.textContent=s; segSel.appendChild(o); });
+  const ruleSel = document.getElementById('fRule');
+  DATA.rules_list.forEach(r => { const o=document.createElement('option'); o.value=r; o.textContent=r; ruleSel.appendChild(o); });
+  const valSel = document.getElementById('fValue');
+  ['Low','Mid','High'].forEach(v => { const o=document.createElement('option'); o.value=v; o.textContent=v; valSel.appendChild(o); });
+  const ctrySel = document.getElementById('fCountry');
+  DATA.countries.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; ctrySel.appendChild(o); });
+}
+
+function getFiltered(){
+  const seg = document.getElementById('fSegment').value;
+  const rule = document.getElementById('fRule').value;
+  const val = document.getElementById('fValue').value;
+  const ctry = document.getElementById('fCountry').value;
+  const q = document.getElementById('fSearch').value.trim();
+  let rows = DATA.customers;
+  if (seg) rows = rows.filter(r => r.lifecycle_segment === seg);
+  if (rule) rows = rows.filter(r => r.rule_name === rule);
+  if (val) rows = rows.filter(r => r.value_tier === val);
+  if (ctry) rows = rows.filter(r => r.country === ctry);
+  if (q) rows = rows.filter(r => String(r.customer_id).includes(q));
+  const key = state.sortKey, dir = state.sortDir === 'asc' ? 1 : -1;
+  rows = rows.slice().sort((a,b) => {
+    let av = a[key], bv = b[key];
+    if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+    if (av < bv) return -1*dir; if (av > bv) return 1*dir; return 0;
+  });
+  return rows;
+}
+
+function segColorByName(name){
+  const i = DATA.segment_order.indexOf(name);
+  return segmentColor(i < 0 ? 0 : i);
+}
+
+function renderTable(){
+  const rows = getFiltered();
+  document.getElementById('resultCount').textContent = fmtNum(rows.length) + ' customers';
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if (state.page > totalPages) state.page = totalPages;
+  const start = (state.page - 1) * PAGE_SIZE;
+  const pageRows = rows.slice(start, start + PAGE_SIZE);
+
+  const body = document.getElementById('custBody');
+  body.innerHTML = '';
+  pageRows.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="ink">${r.customer_id}</td>
+      <td>${r.country}</td>
+      <td><span class="badge"><span class="dot" style="background:${segColorByName(r.lifecycle_segment)}"></span>${r.lifecycle_segment}</span></td>
+      <td>${r.value_tier}</td>
+      <td class="ink">${fmtCurrency(r.net_revenue)}</td>
+      <td>${fmtPct(r.peer_return_percentile,0)}</td>
+      <td>${r.rule_name}</td>`;
+    tr.addEventListener('click', () => toggleDetail(tr, r));
+    body.appendChild(tr);
+  });
+
+  document.getElementById('pageInfo').textContent = `Page ${state.page} of ${totalPages}`;
+  document.getElementById('prevPage').disabled = state.page <= 1;
+  document.getElementById('nextPage').disabled = state.page >= totalPages;
+}
+
+function toggleDetail(tr, r){
+  const existing = tr.nextElementSibling;
+  if (existing && existing.classList.contains('detail-row')){
+    existing.remove();
+    return;
+  }
+  document.querySelectorAll('.detail-row').forEach(el => el.remove());
+  const d = DATA.detail[String(r.customer_id)];
+  if (!d) return;
+  const detailTr = document.createElement('tr');
+  detailTr.className = 'detail-row';
+  detailTr.innerHTML = `<td colspan="7"><div class="detail-inner">
+      <p><b>Evidence:</b> ${d.e}</p>
+      <p><b>Counterfactual:</b> ${d.c}</p>
+    </div></td>`;
+  tr.after(detailTr);
+}
+
+document.querySelectorAll('#custTable thead th').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    if (state.sortKey === key) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+    else { state.sortKey = key; state.sortDir = 'desc'; }
+    document.querySelectorAll('#custTable thead th .arrow').forEach(a => a.textContent = '');
+    th.querySelector('.arrow').textContent = state.sortDir === 'asc' ? '▲' : '▼';
+    state.page = 1;
+    renderTable();
+  });
+});
+['fSegment','fRule','fValue','fCountry'].forEach(id => document.getElementById(id).addEventListener('change', () => { state.page=1; renderTable(); }));
+document.getElementById('fSearch').addEventListener('input', () => { state.page=1; renderTable(); });
+document.getElementById('prevPage').addEventListener('click', () => { if(state.page>1){state.page--; renderTable();} });
+document.getElementById('nextPage').addEventListener('click', () => { state.page++; renderTable(); });
+
+/* ---------------- init ---------------- */
+renderKPIs();
+renderTrend();
+renderFreq();
+renderSegments();
+renderNBA();
+renderML();
+populateFilters();
+renderTable();
+</script>
+</body>
+</html>

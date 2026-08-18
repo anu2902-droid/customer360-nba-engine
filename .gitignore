@@ -3,6 +3,9 @@ data/*.xlsx
 data/*.zip
 data/combined_raw.parquet
 data/customer360.db
+dashboard/data.json
+dashboard/scatter_panels.json
+/2026-08-18-customer360-dashboard.html
 __pycache__/
 *.pyc
 .DS_Store

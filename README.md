@@ -71,8 +71,9 @@ python3 notebooks/phase5_nba_engine.py
 python3 notebooks/phase6_ml_go_nogo_test.py
 
 # 3. Build the dashboard (embeds results/*.csv as JSON into a single HTML file)
-python3 dashboard/prep_scatter.py
-python3 dashboard/prep_data.py
+python3 dashboard/prep_scatter.py    # cross-validates against phase4b's saved output
+python3 dashboard/prep_data.py       # writes dashboard/data.json
+python3 dashboard/build.py           # merges data.json into template.html -> dashboard/dashboard.html
 # then open dashboard/dashboard.html directly in a browser — no server needed
 ```
 
