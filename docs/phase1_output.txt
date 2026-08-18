@@ -1,0 +1,38 @@
+Loading combined raw data...
+Rows loaded: 1,067,371
+Cross-sheet duplicate rows flagged for exclusion: 22,844
+Within-sheet duplicate rows flagged for exclusion: 11,491
+
+Rows reaching curated fact layer: 1,025,311 of 1,067,371 (96.06%)
+
+Exclusion reason breakdown:
+exclusion_reason
+cross-sheet re-export duplicate (Dec 1-9 2010 window, byte-identical)                                                                         22844
+within-sheet exact duplicate line item (export/entry artifact)                                                                                11491
+price = 0, warehouse/stock annotation (checked, damaged, missing, etc.), not a sale                                                            5992
+StockCode category 'manual_adjustment' — operational/administrative, <0.5% of data, excluded from curated facts per data-quality framework     1459
+StockCode category 'sample' — operational/administrative, <0.5% of data, excluded from curated facts per data-quality framework                 101
+StockCode category 'bank_charges' — operational/administrative, <0.5% of data, excluded from curated facts per data-quality framework           100
+StockCode category 'amazon_fee' — operational/administrative, <0.5% of data, excluded from curated facts per data-quality framework              36
+StockCode category 'charity' — operational/administrative, <0.5% of data, excluded from curated facts per data-quality framework                 16
+postage line with $0 price — no economic value to record                                                                                         14
+StockCode B — company-level bad-debt accounting adjustment, no CustomerID                                                                         6
+StockCode GIFT — single row, no description, no product signal                                                                                    1
+
+Building SQLite DB at /home/claude/customer360/data/customer360.db...
+stg_transactions: 1,067,371 rows loaded
+dim_date: 604 rows
+dim_customer: 5,878 rows (1 guest + 5,877 identified customers)
+dim_product: 4,921 unique product codes
+fact_order_line: 1,021,641 rows
+fact_order_charge: 3,670 rows (173 discount, 3,497 postage)
+
+======================================================================
+SANITY CHECKS
+======================================================================
+Total fact_order_line revenue: 18,943,156.23
+Orphan FK checks (should all be 0) -> customer: 0, product: 0, date: 0
+Remaining exact-duplicate line combos in fact_order_line (should be 0): 4
+stg_transactions row count == raw combined row count? True (1,067,371 vs 1,067,371)
+
+Phase 1 build complete.

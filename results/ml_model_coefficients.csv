@@ -1,0 +1,9 @@
+feature,coefficient
+revenue_return_rate_at_cutoff,-0.5576958794505538
+recency_days_at_cutoff,-0.005125936235927417
+avg_days_between_orders_at_cutoff,-0.004573064276445346
+peer_return_percentile_at_cutoff,-0.0015913573618804308
+net_revenue,3.153418589298232e-05
+tenure_days_at_cutoff,0.0006371316372433761
+n_purchase_orders,0.032174012580859584
+n_return_orders,0.05609630001627415

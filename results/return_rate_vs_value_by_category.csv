@@ -1,0 +1,8 @@
+dominant_category,n,spearman_rho,p_value,median_net_revenue_Q1_lowest_returns,median_net_revenue_Q4_highest_returns,q4_higher_than_q1
+Other / Uncategorized,3694,0.4016,3.396159907027715e-143,570.0550000000001,1494.375,True
+Kitchen & Tableware,627,0.3382,3.048114612413908e-18,519.45,1056.59,True
+Candles & Lighting,405,0.3386,2.5473797886545295e-12,327.78999999999996,735.67,True
+Bags,339,0.4483,3.6810819016252556e-18,559.97,2999.94,True
+Wall & Home Decor,209,0.4317,6.746798738784712e-11,344.9,1024.655,True
+Storage & Boxes,202,0.4404,5.4085552171507914e-11,365.31,1678.26,True
+Christmas & Seasonal,157,0.2001,0.012000345517535618,492.425,876.92,True

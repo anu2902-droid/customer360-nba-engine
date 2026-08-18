@@ -1,0 +1,19 @@
+Overlapping invoice count: 1088
+Rows in sheet1 belonging to overlapping invoices: 22,523
+Rows in sheet2 belonging to overlapping invoices: 22,523
+
+Date range of overlapping invoices in sheet1: 2010-12-01 08:26:00 to 2010-12-09 20:01:00
+Date range of overlapping invoices in sheet2: 2010-12-01 08:26:00 to 2010-12-09 20:01:00
+
+Row count equal between the two overlap subsets? True
+
+Merge indicator counts (both = present identically in both sheets):
+_merge
+both          23221
+left_only         0
+right_only        0
+
+Rows only in sheet1 version of overlap invoices: 0
+Rows only in sheet2 version of overlap invoices: 0
+
+If these 22,523 sheet1 rows were double-counted via naive concat, revenue overstatement: 377,488.45

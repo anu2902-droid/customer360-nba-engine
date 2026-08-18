@@ -1,0 +1,30 @@
+Customers with purchase history before cutoff (2011-09-10): 5,257
+Positive rate (repeat purchase within 90 days): 0.435
+Rows with complete features (drops one-time-only customers with no defined avg gap): 3,614
+
+Logistic regression AUC (held-out test set, n=1,085): 0.7619
+
+Coefficients (standardized scale not applied — signs/relative magnitude still informative):
+                             feature  coefficient
+5      revenue_return_rate_at_cutoff    -0.557696
+0             recency_days_at_cutoff    -0.005126
+6  avg_days_between_orders_at_cutoff    -0.004573
+7   peer_return_percentile_at_cutoff    -0.001591
+4                        net_revenue     0.000032
+1              tenure_days_at_cutoff     0.000637
+2                  n_purchase_orders     0.032174
+3                    n_return_orders     0.056096
+
+Baseline — ranking by rule-engine's recency/cadence ratio alone: AUC = 0.6438
+Baseline — ranking by raw recency_days alone (naive/pre-Phase-3): AUC = 0.7242
+
+======================================================================
+GO/NO-GO COMPARISON
+======================================================================
+Logistic regression (multi-feature):          AUC = 0.7619
+Rule engine's own signal (recency/cadence ratio): AUC = 0.6438
+Naive raw recency_days:                        AUC = 0.7242
+
+Model's lift over the rule engine's own signal: +0.1182 AUC points
+
+Phase 6 ML go/no-go test complete.

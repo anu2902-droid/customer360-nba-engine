@@ -1,0 +1,19 @@
+Base population: 5,877
+Value tier cutpoints (data-derived): Low < 443.69 | Mid 443.69-1,524.14 | High >= 1,524.14
+
+Unclassified (rule_id=99, should be 0): 0
+
+Action distribution:
+action
+Fit/Quality Outreach — Anomalous Returns                           1196
+Loyalty/Referral Ask — Healthy High-Value Active                   1069
+Second-Purchase Incentive — Lapsed First-Time Buyer                1029
+Standard Retention — Healthy Active Customer                        870
+Re-engagement Nudge — Standard At-Risk                              602
+Light-Touch Reminder — Approaching Normal Reorder Window            386
+Nurture — New Customer, On Track                                    382
+Win-Back Offer — High-Value At-Risk                                 319
+No Action — Insufficient Purchase History                            23
+No Individual Action — Guest Segment (Aggregate Marketing Only)       1
+
+Exported 5,877 rows to results/nba_recommendations.csv and nba_recommendations table

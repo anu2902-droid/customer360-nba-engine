@@ -1,0 +1,179 @@
+Loading sheets...
+Sheet names found: ['Year 2009-2010', 'Year 2010-2011']
+
+Sheet 1 'Year 2009-2010': 525,461 rows, columns: ['Invoice', 'StockCode', 'Description', 'Quantity', 'InvoiceDate', 'Price', 'Customer ID', 'Country', 'source_sheet']
+Sheet 2 'Year 2010-2011': 541,910 rows, columns: ['Invoice', 'StockCode', 'Description', 'Quantity', 'InvoiceDate', 'Price', 'Customer ID', 'Country', 'source_sheet']
+
+======================================================================
+1. INVOICE NO OVERLAP CHECK
+======================================================================
+Unique InvoiceNo in sheet 1: 28,816
+Unique InvoiceNo in sheet 2: 25,900
+Overlapping InvoiceNo values: 1,088
+Sample overlapping values: ['536544', '537420', '538070', '537235', '536968', '537298', '536755', '536567', '538128', '537615']
+
+Sample overlapping invoice rows from sheet 1:
+       Invoice         InvoiceDate  Customer ID
+504381  536544 2010-12-01 14:32:00          NaN
+504382  536544 2010-12-01 14:32:00          NaN
+504383  536544 2010-12-01 14:32:00          NaN
+504384  536544 2010-12-01 14:32:00          NaN
+504385  536544 2010-12-01 14:32:00          NaN
+504386  536544 2010-12-01 14:32:00          NaN
+504387  536544 2010-12-01 14:32:00          NaN
+504388  536544 2010-12-01 14:32:00          NaN
+504389  536544 2010-12-01 14:32:00          NaN
+504390  536544 2010-12-01 14:32:00          NaN
+
+Same invoice numbers, rows from sheet 2:
+     Invoice         InvoiceDate  Customer ID
+1443  536544 2010-12-01 14:32:00          NaN
+1444  536544 2010-12-01 14:32:00          NaN
+1445  536544 2010-12-01 14:32:00          NaN
+1446  536544 2010-12-01 14:32:00          NaN
+1447  536544 2010-12-01 14:32:00          NaN
+1448  536544 2010-12-01 14:32:00          NaN
+1449  536544 2010-12-01 14:32:00          NaN
+1450  536544 2010-12-01 14:32:00          NaN
+1451  536544 2010-12-01 14:32:00          NaN
+1452  536544 2010-12-01 14:32:00          NaN
+
+Sheet 1 Invoice numeric range: 489434 - 538171
+Sheet 2 Invoice numeric range: 536365 - 581587
+
+Sheet 1 date range: 2009-12-01 07:45:00 to 2010-12-09 20:01:00
+Sheet 2 date range: 2010-12-01 08:26:00 to 2011-12-09 12:50:00
+
+Combined row count: 1,067,371
+
+======================================================================
+2. CANCELLATION SIGNAL AGREEMENT (C-prefix vs negative Quantity)
+======================================================================
+C-prefix AND negative qty (agree):      19,493
+C-prefix but NOT negative qty (disagree): 1
+Negative qty but NOT C-prefix (disagree): 3,457
+Neither (normal sale rows):              1,044,420
+
+Sample C-prefix rows with non-negative qty:
+       Invoice StockCode  Quantity   Price
+76799  C496350         M         1  373.57
+
+Sample negative-qty rows without C-prefix:
+     Invoice StockCode  Quantity  Price
+263   489464     21733       -96    0.0
+283   489463     71477      -240    0.0
+284   489467    85123A      -192    0.0
+470   489521     21646       -50    0.0
+3114  489655     20683       -44    0.0
+3162  489660     35956     -1043    0.0
+3168  489663    35605A      -117    0.0
+4296  489806     18010      -770    0.0
+4538  489820     21133      -720    0.0
+4566  489821    85049G      -240    0.0
+
+======================================================================
+3. NON-PRODUCT STOCKCODE BREAKDOWN
+======================================================================
+  'D'                 : 177 rows | qty sum: -2,872 | revenue (qty*price) sum: -13,484.54
+  'POST'              : 2,122 rows | qty sum: 10,108 | revenue (qty*price) sum: 112,341.00
+  'DOT'               : 1,446 rows | qty sum: 2,938 | revenue (qty*price) sum: 322,647.47
+  'M'                 : 1,421 rows | qty sum: 4,607 | revenue (qty*price) sum: -82,796.32
+  'm'                 : 5 rows | qty sum: 5 | revenue (qty*price) sum: 15.05
+  'BANK CHARGES'      : 102 rows | qty sum: -42 | revenue (qty*price) sum: -35,562.63
+  'CRUK'              : 16 rows | qty sum: -16 | revenue (qty*price) sum: -7,933.43
+  'S'                 : 104 rows | qty sum: -98 | revenue (qty*price) sum: -6,065.80
+  'B'                 : 6 rows | qty sum: 6 | revenue (qty*price) sum: -147,614.08
+
+Other pure-alpha StockCodes not in known list: 8 unique values
+stockcode_str
+ADJUST       67
+AMAZONFEE    43
+DCGSSGIRL    25
+DCGSSBOY     23
+PADS         19
+GIFT          1
+DCGSLBOY      1
+DCGSLGIRL     1
+
+Total rows matching known non-product codes: 5,399 (0.51% of all rows)
+
+======================================================================
+4. MISSING CUSTOMER ID
+======================================================================
+Missing CustomerID rows: 243,007 (22.77% of all rows)
+Revenue (qty*price) in missing-CustomerID rows: 2,638,958.18 (13.68% of total line revenue)
+Missing-CustomerID rows that are also cancellations: 750
+
+Top countries among missing-CustomerID rows:
+Country
+United Kingdom          240029
+EIRE                      1671
+Hong Kong                  364
+Unspecified                232
+France                     128
+Switzerland                125
+Portugal                   116
+United Arab Emirates       114
+Bahrain                     67
+Israel                      47
+
+======================================================================
+5. STOCKCODE 'B' — ADJUST BAD DEBT ROWS
+======================================================================
+Row count: 6
+        Invoice         InvoiceDate      Description  Quantity     Price  Customer ID         Country
+179403  A506401 2010-04-29 13:36:00  Adjust bad debt         1 -53594.36          NaN  United Kingdom
+276274  A516228 2010-07-19 11:24:00  Adjust bad debt         1 -44031.79          NaN  United Kingdom
+403472  A528059 2010-10-20 12:04:00  Adjust bad debt         1 -38925.87          NaN  United Kingdom
+825443  A563185 2011-08-12 14:50:00  Adjust bad debt         1  11062.06          NaN  United Kingdom
+825444  A563186 2011-08-12 14:51:00  Adjust bad debt         1 -11062.06          NaN  United Kingdom
+825445  A563187 2011-08-12 14:52:00  Adjust bad debt         1 -11062.06          NaN  United Kingdom
+
+CustomerID values present on these rows: [nan]
+Total line revenue represented: -147,614.08
+
+======================================================================
+6. GENERAL SHAPE / QUALITY CHECKS
+======================================================================
+Invoice                              0
+StockCode                            0
+Description                       4382
+Quantity                             0
+InvoiceDate                          0
+Price                                0
+Customer ID                     243007
+Country                              0
+source_sheet                         0
+invoice_str                          0
+is_c_prefix                          0
+is_negative_qty                      0
+stockcode_str                        0
+stockcode_is_pure_alpha_flag         0
+line_revenue                         0
+
+Exact duplicate rows (all columns): 12,133
+
+Negative Price rows: 5
+Zero Price rows: 6,202
+        Invoice StockCode      Description  Quantity     Price
+179403  A506401         B  Adjust bad debt         1 -53594.36
+276274  A516228         B  Adjust bad debt         1 -44031.79
+403472  A528059         B  Adjust bad debt         1 -38925.87
+825444  A563186         B  Adjust bad debt         1 -11062.06
+825445  A563187         B  Adjust bad debt         1 -11062.06
+Traceback (most recent call last):
+  File "/home/claude/customer360/notebooks/phase0_profiling.py", line 171, in <module>
+    df.to_parquet("/home/claude/customer360/data/combined_raw.parquet", index=False)
+  File "/usr/local/lib/python3.11/dist-packages/pandas/core/frame.py", line 3135, in to_parquet
+    return to_parquet(
+           ^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/dist-packages/pandas/io/parquet.py", line 486, in to_parquet
+    impl = get_engine(engine)
+           ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/dist-packages/pandas/io/parquet.py", line 68, in get_engine
+    raise ImportError(
+ImportError: Unable to find a usable engine; tried using: 'pyarrow', 'fastparquet'.
+A suitable version of pyarrow or fastparquet is required for parquet support.
+Trying to import the above resulted in these errors:
+ - `Import pyarrow` failed. pyarrow is required for parquet support. Use pip or conda to install the pyarrow package.
+ - `Import fastparquet` failed. fastparquet is required for parquet support. Use pip or conda to install the fastparquet package.

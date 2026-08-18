@@ -1,0 +1,8 @@
+# Large regenerable artifacts — not committed, see README for build steps
+data/*.xlsx
+data/*.zip
+data/combined_raw.parquet
+data/customer360.db
+__pycache__/
+*.pyc
+.DS_Store

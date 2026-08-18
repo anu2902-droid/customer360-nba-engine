@@ -1,0 +1,81 @@
+======================================================================
+Building customer_360 table
+======================================================================
+customer_360: 5,877 rows
+Row count: customer_360 has 5,877 rows vs dim_customer's 5,878. Difference = 1 identified customer(s) whose only transactions were non-product lines (e.g. postage-only), so they have zero fact_order_line rows and are correctly absent from a behavioral table built by INNER JOIN to fact_order_line.
+Excluded-from-customer_360 identified customer(s) (documented, immaterial at this count):
+   customer_key  customer_id country
+0           286        12636     USA
+Revenue reconciliation: customer_360 sum = 18,943,156.21 vs fact_order_line sum = 18,943,156.23 (diff = 0.02, tolerance = 58.77) -> OK — within per-row rounding tolerance
+Negative recency_days rows (should be 0): 0
+Negative tenure_days rows (should be 0): 0
+
+Guest row check: 1 row(s) flagged is_guest=1 (should be exactly 1)
+   customer_key  n_purchase_orders  gross_revenue  net_revenue
+0             1               2923     2577915.07   2571357.97
+
+Exported full customer_360 to results/customer_360.csv (5,877 rows, small enough to commit directly)
+
+======================================================================
+Building rfm_baseline table
+======================================================================
+rfm_baseline: 5,876 rows (should equal identified customers present in customer_360 = 5,876)
+
+RFM label distribution:
+rfm_label
+Mid-Tier              2289
+Lost/Low Value        1539
+Champions             1340
+New/Promising          438
+At-Risk High Value     270
+
+======================================================================
+Cohort retention
+======================================================================
+cohort_retention: 325 rows -> results/cohort_retention.csv
+Month-0 retention should be 100% for all cohorts: OK
+
+======================================================================
+Monthly revenue trend / rolling / period-over-period
+======================================================================
+monthly_revenue_trend: 25 rows -> results/monthly_revenue_trend.csv
+Distinct months in trend (expect 25, spanning Dec 2009 - Dec 2011): 25
+   year_month  net_revenue  mom_pct_change  yoy_pct_change
+0     2009-12   779173.950             NaN             NaN
+1     2010-01   605070.312          -22.34             NaN
+2     2010-02   525551.256          -13.14             NaN
+3     2010-03   752494.681           43.18             NaN
+4     2010-04   636798.802          -15.37             NaN
+5     2010-05   606642.750           -4.74             NaN
+6     2010-06   671408.860           10.68             NaN
+7     2010-07   616706.690           -8.15             NaN
+8     2010-08   662445.290            7.42             NaN
+9     2010-09   842040.741           27.11             NaN
+10    2010-10  1069865.060           27.06             NaN
+11    2010-11  1395967.862           30.48             NaN
+12    2010-12   758767.090          -45.65           -2.62
+13    2011-01   579064.410          -23.68           -4.30
+14    2011-02   499746.020          -13.70           -4.91
+15    2011-03   680087.540           36.09           -9.62
+16    2011-04   482553.601          -29.05          -24.22
+17    2011-05   731524.100           51.59           20.59
+18    2011-06   724505.150           -0.96            7.91
+19    2011-07   677395.411           -6.50            9.84
+20    2011-08   701781.590            3.60            5.94
+21    2011-09  1012264.741           44.24           20.22
+22    2011-10  1062417.890            4.95           -0.70
+23    2011-11  1428274.540           34.44            2.31
+24    2011-12   440607.890          -69.15          -41.93
+
+======================================================================
+Product Pareto analysis
+======================================================================
+product_pareto: 4,907 rows -> results/product_pareto.csv
+Products needed to reach 80% of revenue: 1,041 of 4,907 (21.2% of the product catalog)
+
+======================================================================
+Customer rank within country
+======================================================================
+customer_rank_by_country: 5,876 rows -> results/customer_rank_by_country.csv
+
+Phase 2 build complete.

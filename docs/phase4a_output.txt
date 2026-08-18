@@ -1,0 +1,37 @@
+Products categorized: 4,921
+
+Category distribution (product count):
+derived_category_synthetic
+Other / Uncategorized      1908
+Kitchen & Tableware         493
+Candles & Lighting          490
+Wall & Home Decor           390
+Jewellery & Accessories     281
+Storage & Boxes             265
+Christmas & Seasonal        259
+Stationery & Gift Wrap      256
+Bags                        204
+Cushions & Textiles         125
+Craft & Sewing               88
+Garden                       74
+Toys & Games                 55
+Bath & Body                  33
+
+Revenue coverage by category (this is the number that matters for the analysis):
+   derived_category_synthetic      revenue  pct_of_total
+0       Other / Uncategorized  6038519.690         30.71
+1         Kitchen & Tableware  2984197.520         15.18
+2             Storage & Boxes  1938580.170          9.86
+3                        Bags  1916540.930          9.75
+4           Wall & Home Decor  1760662.790          8.96
+5          Candles & Lighting  1738506.460          8.84
+6        Christmas & Seasonal   922746.570          4.69
+7         Cushions & Textiles   873672.607          4.44
+8      Stationery & Gift Wrap   506960.980          2.58
+9              Craft & Sewing   336730.220          1.71
+10               Toys & Games   261970.180          1.33
+11                     Garden   234422.380          1.19
+12    Jewellery & Accessories    89583.210          0.46
+13                Bath & Body    56907.150          0.29
+
+% of revenue left uncategorized: 30.71%

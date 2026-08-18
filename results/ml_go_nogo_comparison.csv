@@ -1,0 +1,4 @@
+method,auc
+Logistic regression (7 features),0.7619384518633965
+Rule engine signal (recency/cadence ratio),0.6437535887129849
+Naive raw recency_days,0.7241510130424084

@@ -1,0 +1,16 @@
+lifecycle_segments: 5,877 rows
+Row count matches customer_360 (5,877)? OK
+
+Segment distribution:
+lifecycle_segment
+Active                                                  2552
+One-Time — Past Typical Repeat Window                   1182
+At-Risk                                                 1145
+Cooling                                                  537
+New — Within Normal Repeat Window                        437
+Returns-Only — No Purchase Visible in Dataset Window      23
+Guest — Not Individually Segmented                         1
+
+Rows with no segment assigned (should be 0): 0
+
+Exported to results/lifecycle_segments.csv
